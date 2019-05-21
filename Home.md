@@ -1,2 +1,3 @@
-There's nothing here yet.
-Please see [the project page](https://github.com/rbong/vim-crystalline) for more information.
+Welcome to the `vim-crystalline` Wiki.
+
+  - For a performance comparison with other statusline plugins, see [Performance Comparison](/rbong/vim-crystalline/wiki/Performance-Comparison)
