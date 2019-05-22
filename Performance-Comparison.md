@@ -37,7 +37,7 @@ vim-airline optimized redraw time X100:
 vanilla startup time X100:
 0:02.11
 
-vim-airline redraw time X100:
+vanilla redraw time X100:
 0:00.06
 
 terminal information:

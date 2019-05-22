@@ -144,7 +144,7 @@ $TIME bash -c "for i in \$(seq '"$ITER"'); do
 done"
 log
 
-log vim-airline redraw time X${ITER}:
+log vanilla redraw time X${ITER}:
 $TIME $VIM -c "call MeasureTime(${ITER})"
 log
 
