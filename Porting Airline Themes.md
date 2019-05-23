@@ -3,7 +3,8 @@ It will take airline highlight groups and translate them into approximately equi
 
 [Download the .vimrc here](https://github.com/rbong/vim-crystalline/wiki/scripts/airline.vimrc).
 
-After downloading the `.vimrc`, use `:set background=[light|dark]` to the desired value.
+After downloading the `.vimrc`, run `:PlugInstall` to download airline.
+You can use `:set background=[light|dark]` to set the background the desired value.
 For some themes, you will want to perform the steps with both `light` and `dark`.
 Then, use `AirlineTheme [theme]` to set the theme.
 You can then use `call StealAirlineTheme()` and the appropriate highlight groups will be copied to your clipboard.
