@@ -13,7 +13,7 @@ It requires
 [xdotool](https://github.com/jordansissel/xdotool),
 [shotgun](https://github.com/neXromancers/shotgun),
 [ImageMagick](https://imagemagick.org/index.php),
-[the Inconsolata font](https://fonts.google.com/specimen/Inconsolata),
+[the Inconsolata powerline font](https://github.com/powerline/fonts),
 and gvim.
 
 Download the script to a file and set it up using `source take_crystalline_screenshots.sh`.
