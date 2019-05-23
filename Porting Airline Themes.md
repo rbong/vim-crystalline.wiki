@@ -15,7 +15,7 @@ Put the function in your Vim folder or the appropriate plugin directory under `a
 Example: [the solarized vim-crystalline theme](https://github.com/rbong/vim-crystalline/blob/master/autoload/crystalline/theme/solarized.vim).
 
 Note that some airline themes require launching in both the terminal and in gvim to get both `cterm` and `gui` styles.
-You can tell that if it is terminal-only or gvim-only if all highlight groups only have `guifg` and `guibg` attributes or only `ctermfg` and `ctermbg` attributes.
+You can tell if a theme is terminal-only or gvim-only if there are empty lists in your clipboard.
 
 If you have a theme you would like to submit, please [make a pull request](https://help.github.com/en/articles/creating-a-pull-request).
 If you need help porting a theme, please [submit an issue](https://github.com/rbong/vim-crystalline/issues/new).
