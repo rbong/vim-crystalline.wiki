@@ -30,10 +30,10 @@ cat <<EOF > ~/.vimrc
 $MEASURE_TIME
 
 function! StatusLine(current, width)
-  return (a:current ? crystalline#mode() . '%#Crystalline#' : '%#CrystallineInactive#')
+  return (a:current ? crystalline#mode() . crystalline#right_mode_sep('') : '%#CrystallineInactive#')
         \\ . ' %f%h%w%m%r '
-        \\ . (a:current ? '%#CrystallineFill# %{fugitive#head()} ' : '')
-        \\ . '%=' . (a:current ? '%#Crystalline# %{&paste?"PASTE ":""}%{&spell?"SPELL ":""}' . crystalline#mode_color() : '')
+        \\ . (a:current ? crystalline#right_sep('', 'Fill') . ' %{fugitive#head()} ' : '')
+        \\ . '%=' . (a:current ? crystalline#left_sep('', 'Fill') . ' %{&paste?"PASTE ":""}%{&spell?"SPELL ":""}' . crystalline#left_mode_sep('') : '')
         \\ . (a:width > 80 ? ' %{&ft}[%{&enc}][%{&ffs}] %l/%L %c%V %P ' : ' ')
 endfunction
 

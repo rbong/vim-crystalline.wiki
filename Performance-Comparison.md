@@ -11,31 +11,31 @@ Performance is not the main goal of `vim-crystalline`, but it often is a side ef
 
 ```bash
 vim-crystalline startup time X100:
-0:03.32
+0:03.50
 
 vim-crystalline redraw time X100:
-0:00.18
+0:00.21
 
 lightline.vim startup time X100:
-0:03.74
+0:03.68
 
 lightline.vim redraw time X100:
-0:00.42
+0:00.40
 
 vim-airline startup time X100:
-0:06.38
+0:06.26
 
 vim-airline redraw time X100:
-0:04.52
+0:04.82
 
 vim-airline optimized startup time X100:
-0:06.62
+0:06.71
 
 vim-airline optimized redraw time X100:
-0:04.15
+0:04.03
 
 vanilla startup time X100:
-0:02.11
+0:02.28
 
 vanilla redraw time X100:
 0:00.06
@@ -47,7 +47,7 @@ version information (abbreviated):
 VIM - Vi IMproved 8.1 (2018 May 18, compiled Jan 29 2019 17:35:37)
 Included patches: 1-842
 Compiled by Arch Linux AUR
-Huge version with GTK2 GUI.
+Huge version with GTK2 GUI.  Features included (+) or not (-):
 ```
 
 ### Meaning of the Test Results
