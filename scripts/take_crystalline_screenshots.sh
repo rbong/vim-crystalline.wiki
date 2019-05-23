@@ -32,16 +32,18 @@ call plug#begin('~/.vim/plugged')
     Plug 'rbong/vim-crystalline'
     function! StatusLine(current) abort
         let l:mode = '$MODE'
-        let l:mode_color = g:crystalline_mode_colors[l:mode]
         let l:mode_label = g:crystalline_mode_labels[l:mode]
-        return l:mode_color . l:mode_label . '%#Crystalline# [No Name] '
-                    \\ . '%#CrystallineFill# master %=' 
-                    \\ . '%#Crystalline# SPELL ' . l:mode_color
-                    \\ . ' [utf-8][unix,dos] 0/1 0-1 All '
+        let l:mode_group = g:crystalline_mode_hi_groups[l:mode]
+        let l:mode_color = '%#Crystalline' . l:mode_group . '#'
+        return l:mode_color . l:mode_label . crystalline#right_sep(l:mode_group, '') . ' [No Name] '
+                    \\ . crystalline#right_sep('', 'Fill') . ' master %=' 
+                    \\ . crystalline#left_sep('', 'Fill') . ' SPELL ' . crystalline#left_sep(l:mode_group, '')
+                    \\ . ' [utf-8][unix] 0/1 0-1 All '
     endfunction
     function! TabLine() abort
         return crystalline#bufferline(0, 0, 0)
     endfunction
+    let g:crystalline_enable_sep = 1
     let g:crystalline_statusline_fn = 'StatusLine'
     let g:crystalline_tabline_fn = 'TabLine'
     let g:crystalline_theme = '$THEME'
