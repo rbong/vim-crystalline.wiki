@@ -5,6 +5,8 @@ To update the screenshots, clone this wiki and update the `screenshots/` directo
 
 To take screenshots like the ones in the README, use this script.
 
+**!!! This script temporarily overwrites your .vimrc, back it up before running any functions !!!**
+
 [Download the script here](https://github.com/rbong/vim-crystalline/wiki/scripts/take_crystalline_screenshots.sh).
 
 It requires

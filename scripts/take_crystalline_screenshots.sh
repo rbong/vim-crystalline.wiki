@@ -1,3 +1,5 @@
+# !!! This script temporarily overwrites your .vimrc, back it up before running any functions !!!
+
 WIN_W=${WIN_W:-640}
 WIN_H=${WIN_H:-480}
 WIN_X=${WIN_X:-10}
