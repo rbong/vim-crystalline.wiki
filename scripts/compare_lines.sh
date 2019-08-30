@@ -34,7 +34,7 @@ function! StatusLine(current, width)
         \\ . ' %f%h%w%m%r '
         \\ . (a:current ? crystalline#right_sep('', 'Fill') . ' %{fugitive#head()} ' : '')
         \\ . '%=' . (a:current ? crystalline#left_sep('', 'Fill') . ' %{&paste?"PASTE ":""}%{&spell?"SPELL ":""}' . crystalline#left_mode_sep('') : '')
-        \\ . (a:width > 80 ? ' %{&ft}[%{&enc}][%{&ffs}] %l/%L %c%V %P ' : ' ')
+        \\ . (a:width > 80 ? ' %{&ft}[%{&enc}][%{&ff}] %l/%L %c%V %P ' : ' ')
 endfunction
 
 function! TabLine()
