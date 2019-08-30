@@ -100,7 +100,7 @@ The statusline function would altogether look something like this:
 function! StatusLine(current, width)
   return ' %f%h%w%m%r %='
         \ . ((getcwd() =~ 'work_dir' && a:width >= 50) ? GetFooText() : '')
-        \ . ' %{&ft}[%{&enc}][%{&ff}] %l/%L %c%V %P '
+        \ . ' %{&ft}[%{&fenc}][%{&ff}] %l/%L %c%V %P '
 endfunction
 let g:crystalline_statusline_fn = 'StatusLine'
 set laststatus=2
