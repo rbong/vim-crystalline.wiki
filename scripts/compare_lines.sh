@@ -1,10 +1,19 @@
 #!/usr/bin/env bash
 
-# !!! This script temporarily overwrites your .vimrc, back it up before running this !!!
+set -e
+
+export LC_ALL=C
 
 ITER=${ITER:-100}
-VIM=${VIM:-vim}
+VIM_CMD=${VIM_CMD:-vim -N}
 OUT=${OUT:-line_performance.log}
+
+declare -A STATUSLINES=( \
+  ["crystalline"]="${CRYSTALLINE_CLONE_URL:-https://github.com/rbong/vim-crystalline}" \
+  ["lightline"]="${LIGHTLINE_CLONE_URL:-https://github.com/itchyny/lightline.vim}" \
+  ["airline"]="${AIRLINE_CLONE_URL:-https://github.com/vim-airline/vim-airline}" \
+  ["fugitive"]="${FUGITIVE_CLONE_URL:-https://github.com/tpope/vim-fugitive}" \
+)
 
 MEASURE_TIME="function! MeasureTime(iter)
     for l:i in range(a:iter)
@@ -15,19 +24,39 @@ MEASURE_TIME="function! MeasureTime(iter)
     endfor
     qa
 endfunction"
-TIME="/usr/bin/time -f %E -o $OUT -a"
+TIME="/usr/bin/time -f |%E -o $OUT -a"
+
+function logjust() {
+  printf '%-12s' "$*" >> "$OUT"
+}
 
 function log() {
   echo $* >> "$OUT"
 }
 
-rm "$OUT"
+rm -f "$OUT"
 echo logging to "$OUT"
 
-cp ~/.vimrc ~/.vimrc.bkp
+echo Creating temporary directory
+readonly OLD_CWD="$(pwd)"
+readonly TEMP_DIR="$(mktemp -dp $OLD_CWD)"
+cd "$TEMP_DIR"
 
-cat <<EOF > ~/.vimrc
+echo Cloning statusline repositories
+for line in "${!STATUSLINES[@]}"; do
+  git clone --depth=1 "${STATUSLINES[$line]}" "$line"
+done
+sync
+
+log "Benchmark (x$ITER) | Startup | Redraw"
+log "-|-|-"
+
+cat <<EOF > vimrc.crystalline
 $MEASURE_TIME
+set runtimepath^=$TEMP_DIR/crystalline
+set runtimepath^=$TEMP_DIR/fugitive
+set runtimepath+=$TEMP_DIR/crystalline/after
+set runtimepath+=$TEMP_DIR/fugitive/after
 
 function! StatusLine(current, width)
   return (a:current ? crystalline#mode() . crystalline#right_mode_sep('') : '%#CrystallineInactive#')
@@ -48,113 +77,89 @@ let g:crystalline_theme = 'default'
 
 set showtabline=2
 set laststatus=2
-
-
-call plug#begin()
-Plug('rbong/vim-crystalline')
-Plug('tpope/vim-fugitive')
-call plug#end()
 EOF
 
-$VIM -c "PlugInstall | PlugUpdate | qa"
-
-log vim-crystalline startup time X${ITER}:
+logjust crystalline
 $TIME bash -c "for i in \$(seq '"$ITER"'); do
-  $VIM -c q
+  $VIM_CMD -u vimrc.crystalline -c q
 done"
-log
 
-log vim-crystalline redraw time X${ITER}:
-$TIME $VIM -c "call MeasureTime(${ITER})"
-log
+$TIME $VIM_CMD -u vimrc.crystalline -c "call MeasureTime(${ITER})"
 
-cat <<EOF > ~/.vimrc
+cat <<EOF > vimrc.lightline
 $MEASURE_TIME
+set runtimepath^=$TEMP_DIR/lightline
+set runtimepath+=$TEMP_DIR/lightline/after
 
 set showtabline=2
 set laststatus=2
-
-call plug#begin()
-Plug('itchyny/lightline.vim')
-call plug#end()
 EOF
 
-$VIM -c "PlugInstall | PlugUpdate | qa"
-
-log lightline.vim startup time X${ITER}:
+logjust lightline
 $TIME bash -c "for i in \$(seq '"$ITER"'); do
-  $VIM -c q
+  $VIM_CMD -u vimrc.lightline -c q
 done"
-log
 
-log lightline.vim redraw time X${ITER}:
-$TIME $VIM -c "call MeasureTime(${ITER})"
-log
+$TIME $VIM_CMD -u vimrc.lightline -c "call MeasureTime(${ITER})"
 
-cat <<EOF > ~/.vimrc
+cat <<EOF > vimrc.airline
 $MEASURE_TIME
-
-call plug#begin('~/.vim/plugged')
-    Plug 'vim-airline/vim-airline'
-call plug#end()
+set runtimepath^=$TEMP_DIR/airline
+set runtimepath+=$TEMP_DIR/airline/after
 EOF
 
-$VIM -c "PlugInstall | PlugUpdate | qa"
-
-log vim-airline startup time X${ITER}:
+logjust airline
 $TIME bash -c "for i in \$(seq '"$ITER"'); do
-  $VIM -c q
+  $VIM_CMD -u vimrc.airline -c q
 done"
-log
 
-log vim-airline redraw time X${ITER}:
-$TIME $VIM -c "call MeasureTime(${ITER})"
-log
+$TIME $VIM_CMD -u vimrc.airline -c "call MeasureTime(${ITER})"
 
-cat <<EOF > ~/.vimrc
+cat <<EOF > vimrc.airline-optimized
 $MEASURE_TIME
+set runtimepath^=$TEMP_DIR/airline
+set runtimepath+=$TEMP_DIR/airline/after
 
 let g:airline_extensions = []
 let g:airline_highlighting_cache = 1
-
-call plug#begin('~/.vim/plugged')
-    Plug 'vim-airline/vim-airline'
-call plug#end()
 EOF
 
-$VIM -c "PlugInstall | PlugUpdate | qa"
-
-log vim-airline optimized startup time X${ITER}:
+logjust airline-opt
 $TIME bash -c "for i in \$(seq '"$ITER"'); do
-  $VIM -c q
+  $VIM_CMD -u vimrc.airline-optimized -c q
 done"
-log
 
-log vim-airline optimized redraw time X${ITER}:
-$TIME $VIM -c "call MeasureTime(${ITER})"
-log
+$TIME $VIM_CMD -u vimrc.airline-optimized -c "call MeasureTime(${ITER})"
 
-cat <<EOF > ~/.vimrc
+cat <<EOF > vimrc.vanilla
 $MEASURE_TIME
 EOF
 
-log vanilla startup time X${ITER}:
+logjust vanilla
 $TIME bash -c "for i in \$(seq '"$ITER"'); do
-  $VIM -c q
+  $VIM_CMD -u vimrc.vanilla -c q
 done"
+
+$TIME $VIM_CMD -u vimrc.vanilla -c "call MeasureTime(${ITER})"
+
 log
-
-log vanilla redraw time X${ITER}:
-$TIME $VIM -c "call MeasureTime(${ITER})"
+log '<details>'
+log '<summary>Additional information</summary>'
 log
-
-log terminal information:
-log $TERM
+log "Terminal: $TERM"
 log
+log Vim:
+log '<pre>'
+$VIM_CMD --version >> "$OUT"
+log '</pre></details>'
 
-log version information:
-$VIM --version >> "$OUT"
+# Postprocess: Join times that start with '|' to the previous line
+sed -Ei ':begin;$!N;s/(.*)\n\|([0-9]+:[0-9]{2}\.[0-9]{2})$/\1 | \2/;tbegin;P;D' "$OUT"
 
-cp ~/.vimrc.bkp ~/.vimrc
+cd "$OLD_CWD"
+cp "$TEMP_DIR/$OUT" .
+
+echo Removing $TEMP_DIR:
+rm -rf "$TEMP_DIR"
 
 cat "$OUT"

@@ -77,9 +77,6 @@ I have included the script I used to generate these performance measurements bel
 
 ### The Test Script
 
-**!!! This script temporarily overwrites your .vimrc, back it up before running this !!!**
-
 [Download the script here](https://github.com/rbong/vim-crystalline/wiki/scripts/compare_lines.sh).
 
 This script is currently intended for Bash on Linux.
-You must also have [vim-plug](https://github.com/junegunn/vim-plug) installed.
