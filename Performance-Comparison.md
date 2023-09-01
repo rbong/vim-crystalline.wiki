@@ -1,82 +1,152 @@
-This page serves as a comparison for those who are curious about just how much more performant crystalline may be than other statusline plugins.
-The script below can also be used to measure performance impacts of any changes to the plugin.
+| Plugin          | Redraw time (statusline only) | Redraw time (statusline + tabline) |
+| --------------- | ----------------------------- | ---------------------------------- |
+| vim-crystalline | 0.000506s                     | 0.000617s                          |
+| vim-airline     | 0.001072s                     | 0.001368s                          |
+| lightline.vim   | 0.000414s                     | 0.000645s                          |
+| vanilla vim     | 0.000333s                     | 0.000327s                          |
 
-Performance of a statusline is important, since the statusline must be recalculated and redrawn for every window on every change, and slight performance issues can make everything feel laggy.
-Statusline plugins can also potentially add slight delay to startup time.
+### Importance of Performance
 
-Performance is not the main goal of `vim-crystalline`, but it often is a side effect of its philosophy.
-`vim-crystalline` only aims to contain functions which aid in creating your own statusline.
+Statuslines and tablines can be a general source of slowness in Vim.
+The statusline must be set for every window on every update.
+The tabline gets slower for every tab added.
 
-### Test Results
+Some statuslines auto-update multiple times per second by default, which can cause lag.
+vim-crystalline only updates in response to autocommands.
+This is not tested here.
 
-```bash
-vim-crystalline startup time X100:
-0:03.50
+Note that performance is not the main goal of vim-crystalline.
+Its only goal is to let you build your own statusline.
+vim-crystalline only aims to be "fast enough".
 
-vim-crystalline redraw time X100:
-0:00.21
+### Accuracy of the Test Results
 
-lightline.vim startup time X100:
-0:03.68
+It is impossible to test every situation where a statusline can change.
+Results should be considered rough estimates.
+You are encouraged to try plugins yourself.
 
-lightline.vim redraw time X100:
-0:00.40
+If you have any suggestion to make these tests more accurate, please [post an issue](https://github.com/rbong/vim-crystalline/issues/new).
 
-vim-airline startup time X100:
-0:06.26
+### Methodology
 
-vim-airline redraw time X100:
-0:04.82
+All plugins have a similar configuration for a fair comparison.
 
-vim-airline optimized startup time X100:
-0:06.71
+The function `crystalline#Profile(10000)` was used to retrieve results.
+This redraws the screen 10000 times and averages the performance.
 
-vim-airline optimized redraw time X100:
-0:04.03
+Tests were run with 4 windows open and 4 tabs open.
 
-vanilla startup time X100:
-0:02.28
+**vim-crystalline .vimrc**
 
-vanilla redraw time X100:
-0:00.06
+```vim
+function! g:CrystallineStatuslineFn(winnr)
+  let l:curr = a:winnr == winnr()
+  let l:s = ''
 
-terminal information:
-rxvt-unicode-256color
+  if l:curr
+    let l:s .= crystalline#ModeSection(0, 'A', 'B')
+  else
+    let l:s .= crystalline#HiItem('Fill')
+  endif
+  let l:s .= ' %f%h%w%m%r '
+  if l:curr
+    let l:s .= crystalline#Sep(0, 'B', 'Fill')
+  endif
 
-version information (abbreviated):
-VIM - Vi IMproved 8.1 (2018 May 18, compiled Jan 29 2019 17:35:37)
-Included patches: 1-842
-Compiled by Arch Linux AUR
-Huge version with GTK2 GUI.  Features included (+) or not (-):
+  let l:s .= '%='
+  if l:curr
+    let l:s .= crystalline#Sep(1, 'Fill', 'B') . ' %{&paste ?"PASTE ":""}%{&spell?"SPELL ":""}'
+    let l:s .= crystalline#Sep(1, 'B', 'A')
+  endif
+  if winwidth(a:winnr) > 80
+    let l:s .= ' %{&ft} %l/%L %2v '
+  else
+    let l:s .= ' '
+  endif
+
+  return l:s
+endfunction
+
+function! g:CrystallineTablineFn()
+  return crystalline#DefaultTabline({ 'enable_sep': 1 })
+endfunction
+
+set laststatus=2
+let g:crystalline_auto_prefix_groups = 1
+
+" disable tabline
+delfunction CrystallineTablineFn
+set showtabline=0
+" enable tabline
+" set showtabline=2
+
+call plug#begin()
+Plug 'rbong/vim-crystalline'
+call plug#end()
 ```
 
-### Meaning of the Test Results
+**vim-airline .vimrc**
 
-I have tested several statusline setups and shared the results above.
-The setups include instances of Vim with `vim-crystalline`, `lightline.vim`, different setups of `vim-airline`, and no statusline configuration.
+```vim
+" follow https://github.com/vim-airline/vim-airline#performance
+let g:airline_highlighting_cache = 1
+let g:airline_extensions = []
 
-Keep in mind that these are rough tests, since it's nearly impossible to measure the exact performance of a statusline in every situation where it might change.
-If you know of a way to make these tests more accurate, or you can spot any other problems with them, please [post an issue](https://github.com/rbong/vim-crystalline/issues/new).
+" disable some info to make it more similar to other plugins
+let g:airline#extensions#tabline#show_tab_count = 0
+let airline#extensions#tabline#show_splits = 0
 
-Because of the inaccurate nature of these tests, I try to be as fair as possible to the other plugins.
-As such, the `vim-crystalline` instance is set up with the most extensive statusline example I have made available, including an instance of fugitive and the bufferline.
+let g:airline_left_sep = ''
+let g:airline_left_alt_sep = ''
+let g:airline_right_sep = ''
+let g:airline_right_alt_sep = ''
+let g:airline#extensions#tabline#left_sep = g:airline_left_sep
+let g:airline#extensions#tabline#left_alt_sep = g:airline_left_alt_sep
+let g:airline#extensions#tabline#right_sep = g:airline_right_sep
+let g:airline#extensions#tabline#right_alt_sep = g:airline_right_alt_sep
 
-`lightline.vim`, in comparison with `vim-crystalline`, comes with no configuration, since it is minimal by default.
+" enable tabline
+" call add(g:airline_extensions, 'tabline')
 
-One `vim-airline` setup is with defaults, which has many plugins installed by default.
-The other setup is optimized for performance, as described [here](https://github.com/vim-airline/vim-airline#performance).
-I have done my best to include the most performant setup of `vim-airline` I could find using the instructions, but it can likely be optimized further.
+call plug#begin()
+Plug 'vim-airline/vim-airline'
+Plug 'vim-airline/vim-airline-themes'
+Plug 'rbong/vim-crystalline'
+call plug#end()
+```
 
-The tests are run 100 times each to round out any variation.
-The first test just measures vim startup time, and the second test measures creating a window split, redrawing the window, closing the window split, and redrawing again.
-This forces the statusline to be re-set and redrawn at least 3 times.
+**lightline.vim .vimrc**
 
-The interpretation of the effectiveness of these tests is up to you.
+```vim
+set laststatus=2
 
-I have included the script I used to generate these performance measurements below.
+" disable tabline
+set showtabline=0
+" enable tabline
+" set showtabline=2
 
-### The Test Script
+let g:lightline = {
+            \ 'separator': { 'left': '', 'right': '' },
+            \ 'subseparator': { 'left': '', 'right': '' },
+            \ }
 
-[Download the script here](https://github.com/rbong/vim-crystalline/wiki/scripts/compare_lines.sh).
+call plug#begin()
+Plug 'itchyny/lightline.vim'
+Plug 'rbong/vim-crystalline'
+call plug#end()
+```
 
-This script is currently intended for Bash on Linux.
+**vanilla .vimrc**
+
+```vim
+set laststatus=2
+
+" disable tabline
+set showtabline=0
+" enable tabline
+" set showtabline=2
+
+call plug#begin()
+Plug 'rbong/vim-crystalline'
+call plug#end()
+```

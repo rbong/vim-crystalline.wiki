@@ -1,21 +1,42 @@
-To port themes from Airline, use the following `.vimrc`.
-It will take airline highlight groups and translate them into approximately equivalent `vim-crystalline` highlight groups.
+Install vim-airline and vim-crystalline and any other plugins you need in your `.vimrc`:
 
-[Download the .vimrc here](https://github.com/rbong/vim-crystalline/wiki/scripts/airline.vimrc).
+```vim
+call plug#begin()
+Plug 'vim-airline/vim-airline'
+Plug 'rbong/vim-crystalline'
+call plug#end()
+```
 
-After downloading the `.vimrc`, run `:PlugInstall` to download airline.
-You can use `:set background=[light|dark]` to set the background the desired value.
-For some themes, you will want to perform the steps with both `light` and `dark`.
-Then, use `AirlineTheme [theme]` to set the theme.
-You can then use `call StealAirlineTheme()` and the appropriate highlight groups will be copied to your clipboard.
+Then, set your vim-airline theme, usually by calling `:AirlineTheme <theme>` or `:colorscheme <theme>`.
 
-After it is copied, put the highlight groups in a function named `crystalline#theme#theme_name#set_theme`.
-Put the function in your Vim folder or the appropriate plugin directory under `autoload/crystalline/theme/theme_name.vim`.
+Once your theme is loaded, run this to port your theme and copy it to the clipboard:
 
-Example: [the solarized vim-crystalline theme](https://github.com/rbong/vim-crystalline/blob/master/autoload/crystalline/theme/solarized.vim).
+```vim
+let @+ = crystalline#PortAirlineTheme('<theme>') | echo @+
+```
 
-Note that some airline themes require launching in both the terminal and in gvim to get both `cterm` and `gui` styles.
-You can tell if a theme is terminal-only or gvim-only if there are empty lists in your clipboard.
+The output should look similar to the following:
 
-If you have a theme you would like to submit, please [make a pull request](https://help.github.com/en/articles/creating-a-pull-request).
-If you need help porting a theme, please [submit an issue](https://github.com/rbong/vim-crystalline/issues/new).
+```vim
+call crystalline#GenerateTheme({
+      \ 'A':    [[17,  190], ['#00005f', '#dfff00'], 'bold'],
+      \ 'B':    [[255, 238], ['#ffffff', '#444444'], ''],
+      \ 'Fill': [[85,  234], ['#9cffd3', '#202020'], ''],
+      \ })
+```
+
+If the theme has light and dark variants, you can run `:set bg=light` or `:set bg=dark` and repeat these steps.
+
+Put the output in `~/.vim/autload/theme/my_theme.vim`:
+
+```vim
+function! crystalline#theme#my_theme#SetTheme() abort
+  if &background ==# 'dark'
+    " crystalline#GenerateTheme({ ... })
+  else
+    " crystalline#GenerateTheme({ ... })
+  endif
+endfunction
+```
+
+Full example: [the solarized vim-crystalline theme](https://github.com/rbong/vim-crystalline/blob/master/autoload/crystalline/theme/solarized.vim).
